@@ -194,6 +194,20 @@ object BitPerfectUsb {
         }
     }
 
+    /**
+     * Releases the bit-perfect mixer lock when playback loses audio focus
+     * (e.g. an incoming phone call), without disabling the user's setting.
+     * It is re-applied automatically when the next output opens.
+     */
+    @Synchronized
+    fun releaseForFocusLoss() {
+        val am = audioManager ?: return
+        clear(am)
+        if (wanted && supported && _status.value is Status.Active) {
+            _status.value = Status.Off
+        }
+    }
+
     private fun clear(am: AudioManager) {
         val dac = applied ?: return
         if (supported) runCatching { clearApi34(am, dac) }

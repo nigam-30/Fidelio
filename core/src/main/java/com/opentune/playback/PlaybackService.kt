@@ -1586,9 +1586,12 @@ class PlaybackService : MediaLibraryService() {
 
     private val playerListener = object : Player.Listener {
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
-            // Another app took the sound for good (a Reel, a Short): remembered, to play on when it's done.
+            // Another app took the sound for good (a Reel, a Short, or a call): remembered, to play on when it's done.
+            // Release any bit-perfect mixer lock so ringtones and call audio are never blocked.
             // Any other change (a pause or play by hand, the song's end) forgets it.
-            pausedForOthersAt = if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS) SystemClock.elapsedRealtime() else 0L
+            val lostFocus = !playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS
+            pausedForOthersAt = if (lostFocus) SystemClock.elapsedRealtime() else 0L
+            if (lostFocus) BitPerfectUsb.releaseForFocusLoss()
         }
 
         override fun onEvents(player: Player, events: Player.Events) {
