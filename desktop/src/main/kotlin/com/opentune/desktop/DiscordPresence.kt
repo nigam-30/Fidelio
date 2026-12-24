@@ -24,7 +24,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * "Listening to OpenTune" on the listener's Discord profile, through the
+ * "Listening to Fidelio" on the listener's Discord profile, through the
  * Discord app running on the same computer (its local RPC socket), the way
  * Discord means apps to do it. No account token is involved, and it works only
  * while the Discord app is open. Paused or stopped, the card comes down.
@@ -218,7 +218,7 @@ object DiscordPresence {
                 buttons.put(JSONObject().put("label", button(card.listenLabel, "Listen on YouTube Music")).put("url", "https://music.youtube.com/watch?v=${song.videoId}"))
             }
             if (card.openTuneButton) {
-                buttons.put(JSONObject().put("label", button(card.openTuneLabel, "Visit NepTune")).put("url", com.opentune.data.config.RemoteConfig.current.tv))
+                buttons.put(JSONObject().put("label", button(card.openTuneLabel, "Visit Fidelio")).put("url", com.opentune.data.config.RemoteConfig.current.tv))
             }
             if (buttons.length() > 0) put("buttons", buttons)
         }

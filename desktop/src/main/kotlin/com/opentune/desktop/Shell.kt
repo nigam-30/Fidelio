@@ -50,10 +50,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -288,24 +289,49 @@ internal fun WindowBackdrop(cover: String?, clear: Boolean = false) {
     val wash by animateColorAsState(if (cover == null) base else tint(seed, page, 0.14f), tween(800), label = "window wash")
     Box(Modifier.fillMaxWidth().height(BACKDROP_HEIGHT)) {
         // The picture itself only where blur is welcome; the wash alone carries the colour otherwise.
+        // Rendered into a tiny 64px bitmap and box-blurred once on CPU instead of a live 120dp GPU
+        // blur + offscreen DstIn layer, saving substantial GPU time and off-heap Skia memory.
         if (cover != null && !ui.reduceBlur) {
-            // The picture fades out on its own before the foot of the box, so it never ends on a
-            // line, even over Windows' material where the wash on top fades to nothing.
+            val context = coil3.compose.LocalPlatformContext.current
             androidx.compose.animation.Crossfade(
                 cover, animationSpec = tween(800), label = "window cover",
-                modifier = Modifier.fillMaxSize()
-                    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
-                    .drawWithContent {
-                        drawContent()
-                        drawRect(COVER_FADE, blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
-                    },
+                modifier = Modifier.fillMaxSize().clipToBounds(),
             ) { url ->
-                coil3.compose.AsyncImage(
-                    url, null,
-                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                        .graphicsLayer { alpha = COVER_ALPHA }
-                        .blur(COVER_BLUR, androidx.compose.ui.draw.BlurredEdgeTreatment.Rectangle),
+                val model = androidx.compose.runtime.remember(url) {
+                    coil3.request.ImageRequest.Builder(context)
+                        .data(com.opentune.data.subsonic.Subsonic.resolveCover(url))
+                        .size(PLAYER_SOFT_REQUEST)
+                        .build()
+                }
+                val painter = coil3.compose.rememberAsyncImagePainter(model)
+                val state by painter.state.collectAsState()
+                val loaded = state is coil3.compose.AsyncImagePainter.State.Success
+                Box(
+                    Modifier.fillMaxSize()
+                        .drawWithCache {
+                            val small = androidx.compose.ui.graphics.ImageBitmap(BACKDROP_SOFT_PX, BACKDROP_SOFT_PX)
+                            if (loaded) {
+                                androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(
+                                    this, layoutDirection, androidx.compose.ui.graphics.Canvas(small),
+                                    androidx.compose.ui.geometry.Size(BACKDROP_SOFT_PX.toFloat(), BACKDROP_SOFT_PX.toFloat()),
+                                ) { with(painter) { draw(size) } }
+                                soften(small, radius = 6, passes = 3)
+                            }
+                            onDrawBehind {
+                                if (!loaded) return@onDrawBehind
+                                val side = maxOf(size.width, size.height)
+                                drawImage(
+                                    small,
+                                    dstOffset = androidx.compose.ui.unit.IntOffset(
+                                        ((size.width - side) / 2f).toInt(),
+                                        ((size.height - side) / 2f).toInt(),
+                                    ),
+                                    dstSize = androidx.compose.ui.unit.IntSize(side.toInt(), side.toInt()),
+                                    alpha = COVER_ALPHA,
+                                    filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
+                                )
+                            }
+                        },
                 )
             }
         }
@@ -323,8 +349,6 @@ internal fun WindowBackdrop(cover: String?, clear: Boolean = false) {
 }
 
 private val BACKDROP_HEIGHT = 520.dp
-private val COVER_BLUR = 120.dp
+private const val BACKDROP_SOFT_PX = 64
 /** Kept faint: the cover's colour is a breath across the top of the window, not a picture. */
 private const val COVER_ALPHA = 0.42f
-/** Full strength over the top half of the box, gone by its foot. */
-private val COVER_FADE = Brush.verticalGradient(0f to Color.Black, 0.45f to Color.Black, 1f to Color.Transparent)

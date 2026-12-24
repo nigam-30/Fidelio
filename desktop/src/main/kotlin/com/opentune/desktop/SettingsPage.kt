@@ -927,7 +927,7 @@ private fun DiscordCardRows() {
         "Listen button text", card.listenLabel, { v -> DiscordPresence.setCard { it.copy(listenLabel = v.take(32)) } },
         placeholder = "Listen on YouTube Music", inset = ICON_INSET,
     )
-    ToggleRow("NepTune button", "A button under the card that opens NepTune's page", card.openTuneButton, { on -> DiscordPresence.setCard { it.copy(openTuneButton = on) } }, nested)
+    ToggleRow("Fidelio button", "A button under the card that opens Fidelio's page", card.openTuneButton, { on -> DiscordPresence.setCard { it.copy(openTuneButton = on) } }, nested)
     if (card.openTuneButton) FieldRow(
         "NepTune button text", card.openTuneLabel, { v -> DiscordPresence.setCard { it.copy(openTuneLabel = v.take(32)) } },
         placeholder = "Visit Fidelio", inset = ICON_INSET,

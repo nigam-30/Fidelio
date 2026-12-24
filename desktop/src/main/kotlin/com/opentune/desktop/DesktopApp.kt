@@ -294,7 +294,7 @@ fun DesktopApp(startPanel: SidePanel? = null, startAccountMenu: Boolean = false,
                 }
                 // Behind the whole window, so the see-through sidebar and side column take its colour
                 // as well as the page; a source for the top bar's blur under the page's own.
-                Box(Modifier.fillMaxSize().hazeSource(haze, zIndex = 0f)) { WindowBackdrop(song?.thumbnailUrl, clear) }
+                Box(Modifier.fillMaxSize().then(if (!ui.reduceBlur) Modifier.hazeSource(haze, zIndex = 0f) else Modifier)) { WindowBackdrop(song?.thumbnailUrl, clear) }
                 Row(Modifier.fillMaxSize()) {
                     Sidebar(
                         sideSelected, folded = folded, fold = fold, haze = haze.takeIf { !ui.reduceBlur }, onFold = { foldPick = !folded },
@@ -323,7 +323,7 @@ fun DesktopApp(startPanel: SidePanel? = null, startAccountMenu: Boolean = false,
                             LocalPageBottom provides 40.dp,
                             com.opentune.ui.components.LocalHazeState provides haze.takeIf { !ui.reduceBlur },
                         ) {
-                            Box(Modifier.fillMaxSize().hazeSource(haze, zIndex = 1f)) {
+                            Box(Modifier.fillMaxSize().then(if (!ui.reduceBlur) Modifier.hazeSource(haze, zIndex = 1f) else Modifier)) {
                                 Pages(
                                     entry = stack.current,
                                     isBack = stack::isBack,

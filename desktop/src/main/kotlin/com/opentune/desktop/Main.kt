@@ -88,9 +88,14 @@ fun main(args: Array<String>) {
     LastFmDesktop.start()
     // FFmpeg's natives unpack once on first use: done now, off the window's thread, so the first song doesn't wait.
     Thread({ Ffmpeg.available }, "ffmpeg-load").apply { isDaemon = true; start() }
-    // Covers on the same HTTP client as everything else.
+    // Covers on the same HTTP client as everything else, with a capped memory cache.
     SingletonImageLoader.setSafe { context ->
         ImageLoader.Builder(context)
+            .memoryCache {
+                coil3.memory.MemoryCache.Builder()
+                    .maxSizeBytes(32L * 1024 * 1024)
+                    .build()
+            }
             .components { add(OkHttpNetworkFetcherFactory(callFactory = { Http.client })) }
             .build()
     }
@@ -188,7 +193,7 @@ private fun selfCheck() {
         // AES-GCM and the JNA platform classes on the trimmed runtime, with a key in memory only:
         // this computer's keyring is left alone.
         "Vault" to {
-            val dir = java.nio.file.Files.createTempDirectory("opentune-check").toFile()
+            val dir = java.nio.file.Files.createTempDirectory("fidelio-check").toFile()
             try {
                 SecretVault.start(dir, InMemoryKeys())
                 val file = File(dir, "lastfm.json")
@@ -277,7 +282,7 @@ internal object CrashLog {
                 }
                 if (++tick % 20 == 0) note("Memory ${(rt.totalMemory() - rt.freeMemory()) / 1_048_576} of ${rt.maxMemory() / 1_048_576} MB")
             }
-        }, "opentune-watchdog").apply { isDaemon = true; start() }
+        }, "fidelio-watchdog").apply { isDaemon = true; start() }
     }
 
     /** Writes to both streams. */

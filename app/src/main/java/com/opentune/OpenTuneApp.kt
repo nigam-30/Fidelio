@@ -31,7 +31,7 @@ class OpenTuneApp : Application(), SingletonImageLoader.Factory {
                 // A cover on your own server is stored without credentials; sign it here.
                 add(coil3.map.Mapper<String, String> { data, _ -> if (Subsonic.isCoverRef(data)) Subsonic.resolveCover(data) else null })
             }
-            .memoryCache { MemoryCache.Builder().maxSizePercent(context, 0.2).build() }
+            .memoryCache { MemoryCache.Builder().maxSizePercent(context, 0.12).build() }
             .diskCache {
                 DiskCache.Builder()
                     .directory(context.cacheDir.resolve("image_cache").toOkioPath())
@@ -75,15 +75,19 @@ class OpenTuneApp : Application(), SingletonImageLoader.Factory {
         }
         // Settings › Equalizer › Each output its own: follows the output from now on.
         com.opentune.playback.OutputEqualizer.start(this)
-        // A launcher icon that's no longer offered (Kitty, Chef, Ember) becomes Classic.
-        com.opentune.ui.settings.retireAppIcons(this)
-        // The icon's long-press shortcuts, published again only for a new version or language.
-        com.opentune.ui.LauncherShortcuts.update(this)
-        // The "What's this song?" widget's tap: the card over other apps, or the app, as allowed now.
-        com.opentune.widget.RecognizeWidget.refresh(this)
-        // Lyrics on widgets and floating over other apps; each does nothing until turned on.
-        com.opentune.lyrics.FloatingLyrics.install(this)
-        com.opentune.lyrics.LyricsOutside.install(this, com.opentune.widget.WidgetLyrics, com.opentune.lyrics.FloatingLyrics)
+        // Defer non-essential startup work off the main thread so the first frame draws faster.
+        java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread(r, "fidelio-init").apply { isDaemon = true }
+        }.let { initExec ->
+            initExec.execute {
+                runCatching { com.opentune.ui.settings.retireAppIcons(this) }
+                runCatching { com.opentune.ui.LauncherShortcuts.update(this) }
+                runCatching { com.opentune.widget.RecognizeWidget.refresh(this) }
+                runCatching { com.opentune.lyrics.FloatingLyrics.install(this) }
+                runCatching { com.opentune.lyrics.LyricsOutside.install(this, com.opentune.widget.WidgetLyrics, com.opentune.lyrics.FloatingLyrics) }
+                initExec.shutdown()
+            }
+        }
         // Spotify's personal song radio, when Spotify is connected; the cookie stays with the WebView.
         com.opentune.data.spotify.SpotifyWebPlayer.account = {
             if (com.opentune.ui.spotify.SpotifyConnection.connected.value) com.opentune.ui.spotify.SpotifyConnection.cookie() else null

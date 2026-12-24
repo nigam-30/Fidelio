@@ -382,7 +382,18 @@ compose.desktop {
         mainClass = "com.opentune.desktop.MainKt"
         // A native crash's report beside the app (the portable folder), as hs_err_pid….log, rather
         // than wherever it happened to be started from; Java falls back to the temp folder if that can't be written.
-        jvmArgs += listOf("-XX:ErrorFile=\$APPDIR/../hs_err_pid%p.log")
+        jvmArgs += listOf(
+            "-XX:ErrorFile=\$APPDIR/../hs_err_pid%p.log",
+            "-Xms32m",
+            "-Xmx256m",
+            "-XX:MaxMetaspaceSize=128m",
+            "-XX:ReservedCodeCacheSize=64m",
+            "-Xss512k",
+            "-XX:+UseG1GC",
+            "-XX:G1PeriodicGCInterval=30000",
+            "-XX:MinHeapFreeRatio=15",
+            "-XX:MaxHeapFreeRatio=30",
+        )
         nativeDistributions {
             // What each system's own installer tools make; the AppImage and the portable zip are wrapped
             // around createDistributable's app image by CI (see packaging/appimage.sh).
@@ -392,7 +403,7 @@ compose.desktop {
             // OpenTune's, so installs over an OpenTune one upgrade it and keep its settings.
             packageName = "Fidelio Classic"
             // Installers need MAJOR.MINOR.BUILD with MAJOR above 0; the app's own version shows inside.
-            packageVersion = "1.0.$appVersionCode"
+            packageVersion = "1.0.5"
             description = "Fidelio — a music player for YouTube Music"
             vendor = "Fidelio"
             // What jlink's scan suggests, plus scripting for Rhino, java.sql for the library, EC ciphers for HTTPS,

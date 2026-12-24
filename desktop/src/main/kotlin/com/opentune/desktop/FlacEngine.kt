@@ -106,7 +106,7 @@ internal class FlacEngine(
     private val out: PcmOut = SoundCard(),
 ) : Engine {
     private val lock = Object()
-    private val file: File = File.createTempFile("opentune-", ".flac").apply { deleteOnExit() }
+    private val file: File = File.createTempFile("fidelio-", ".flac").apply { deleteOnExit() }
     @Volatile private var arrived = 0L
     @Volatile private var complete = false
     @Volatile private var failed: String? = null

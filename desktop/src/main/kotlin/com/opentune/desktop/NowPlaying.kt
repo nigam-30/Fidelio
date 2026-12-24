@@ -494,13 +494,13 @@ private fun rememberDrift(playing: Boolean): () -> Float {
     var t by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(playing) {
         if (!playing) return@LaunchedEffect
-        var last = androidx.compose.runtime.withFrameNanos { it }
-        while (true) androidx.compose.runtime.withFrameNanos { now ->
-            // A dozen steps a second is plenty for something this slow.
-            if (now - last >= 80_000_000L) {
-                t += (now - last) / 1e9f
-                last = now
-            }
+        var last = System.nanoTime()
+        while (true) {
+            // A dozen steps a second is plenty for something this slow; no VSync wake-ups.
+            kotlinx.coroutines.delay(80L)
+            val now = System.nanoTime()
+            t += (now - last) / 1e9f
+            last = now
         }
     }
     return { t }

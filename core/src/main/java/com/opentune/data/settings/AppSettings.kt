@@ -637,7 +637,7 @@ data class InterfaceSettings(
     /** The song menu opens as a plain page, there at once with no animation, instead of a card rising from the bottom. */
     val liteThreeDotMenu: Boolean = false,
     /** The mark's dive into the app when it starts. */
-    val openingAnimation: Boolean = true,
+    val openingAnimation: Boolean = false,
     /**
      * A song tapped in a list flips its cover into a disc that drops into the mini player, and the
      * player's cover first fills in through a drop of glass (see LiquidStart). Off by default.

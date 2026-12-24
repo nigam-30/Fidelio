@@ -199,7 +199,7 @@ internal class MiniPrefs(private val prefs: android.content.SharedPreferences) {
  * carry on as they are.
  *
  * Opened from the top bar's button, Ctrl+Shift+M or the tray. Opening it minimises the main
- * window (a setting); "Back to NepTune" brings that back and closes the mini player. With the
+ * window (a setting); "Back to Fidelio" brings that back and closes the mini player. With the
  * main window closed into the tray, the mini player stays; without a tray, closing the main
  * window while the mini player is open only hides it, and closing the mini player then brings
  * the main window back, so the music never stops because a window closed.
