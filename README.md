@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Web-0ea5e9?style=flat-square" alt="Platforms" />
+  <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20-0ea5e9?style=flat-square" alt="Platforms" />
   <img src="https://img.shields.io/badge/Kotlin-Compose%20%26%20Media3-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin and Compose" />
   <img src="https://img.shields.io/badge/Audio-FFmpeg%20%7C%20FLAC%20%7C%20WASAPI-38bdf8?style=flat-square" alt="Audio stack" />
   <img src="https://img.shields.io/badge/license-GPL--3.0-1f2937?style=flat-square" alt="License GPL-3.0" />
