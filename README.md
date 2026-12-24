@@ -3,7 +3,6 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0-4f46e5?style=flat-square" alt="Version 1.2.0" />
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows%20%7C%20Web-0ea5e9?style=flat-square" alt="Platforms" />
   <img src="https://img.shields.io/badge/Kotlin-Compose%20%26%20Media3-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin and Compose" />
   <img src="https://img.shields.io/badge/Audio-FFmpeg%20%7C%20FLAC%20%7C%20WASAPI-38bdf8?style=flat-square" alt="Audio stack" />
@@ -128,7 +127,7 @@ $env:JAVA_TOOL_OPTIONS = "-Djava.net.preferIPv4Stack=true"
 .\gradlew.bat --no-daemon :desktop:packageExe
 ```
 
-Output: `desktop/build/compose/binaries/main/exe/Fidelio Classic-1.0.48.exe`
+Output: `desktop/build/compose/binaries/main/exe/Fidelio Classic-*.exe`
 
 ### Windows Electron Desktop (Optional)
 
